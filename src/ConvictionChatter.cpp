@@ -421,22 +421,41 @@ struct LevelCache {
     int nFilled = 0;
     bool stale = false;  // settings reloaded: rebuild the eligibility table at the next point init
     float maxTime = 0.0f;  // highest level time seen on this level (engine tick and point inits)
+    DWORD gen = 0;               // scc::LevelGen() when built (point inits of one map load share it)
+    bool initThisTick = false;   // a point init ran since the last engine tick
 };
 LevelCache g_lc;
 bool g_tickOk = false;  // the engine tick hook runs, so maxTime follows the level's time
+
+// The cache is keyed by heap addresses: a new map's LevelInfo and points can sit where the old ones were.
+// Called from the engine tick when the map load counter moved: unless the new map's point inits ran
+// meanwhile, it belongs to an older map (whose points NeedsFallback must not match).
+void ForgetLevel() {
+    if (g_lc.li) Log("New map: level %p cache dropped (%d filled points)", g_lc.li, g_lc.nFilled);
+    g_lc.li = nullptr;
+    g_lc.data = nullptr;
+    g_lc.num = 0;
+    g_lc.nInfo = 0;
+    g_lc.nFilled = 0;
+    g_lc.points = g_lc.added = g_lc.filled = 0;
+    g_lc.allFam = Families();
+    g_lc.maxTime = 0.0f;
+}
 
 void PrepareLevel(BYTE* li) {
     BYTE* data = PTR(li, LI_Convs);
     int num = I32(li, LI_ConvsNum);
     float now = F32(li, LI_Time);
+    DWORD gen = scc::LevelGen();
     // Level time going back means the map was loaded again (the same map can come back at the same
     // addresses): what was learned from the last play's points no longer applies.
-    bool restarted = g_lc.li == li && now < g_lc.maxTime;
+    bool restarted = g_lc.li == li && (now < g_lc.maxTime || gen != g_lc.gen);
     bool sameLevel = g_lc.li == li && g_lc.data == data && g_lc.num == num && !restarted;
     if (restarted || g_lc.li != li) g_lc.maxTime = now;
     else if (now > g_lc.maxTime) g_lc.maxTime = now;
     if (sameLevel && !g_lc.stale) return;
     g_lc.stale = false;
+    g_lc.gen = gen;
     g_lc.li = li;
     g_lc.data = data;
     g_lc.num = num;
@@ -499,6 +518,7 @@ void OnPointInit(BYTE* pt) {
     BYTE* li = PTR(pt, ACT_Level);
     if (!li || !ModeOn(li)) return;
     PrepareLevel(li);
+    g_lc.initThisTick = true;
     ++g_lc.points;
     char ptName[96];
     NameOf(U32(pt, OBJ_Name), ptName, sizeof(ptName));
@@ -620,10 +640,14 @@ void AvoidRecent(BYTE* pt) {
 }
 
 // A point we filled whose slots fit none of its conversations (e.g. a one-man point): let vanilla use its
-// empty-list fallback (generic query conversation) instead of staying silent.
+// empty-list fallback (generic query conversation) instead of staying silent. Only points filled on this
+// level count (ForgetLevel); the current settings don't matter, since the added conversations stay in the
+// point's list for the rest of the level.
 bool NeedsFallback(BYTE* pt) {
     BYTE* li = PTR(pt, ACT_Level);
     if (!li || li != g_lc.li) return false;
+    // Without the tick hook a stale cache is only ruled out when this level's point inits could run.
+    if (!g_tickOk && (!g_cfg.enabled || !ModeOn(li))) return false;
     bool filled = false;
     for (int i = 0; i < g_lc.nFilled && !filled; ++i) filled = g_lc.filledPts[i] == pt;
     if (!filled) return false;
@@ -662,9 +686,19 @@ int __fastcall Hook_Pick(BYTE* pt, void* edx) {
 using TickFn = void(__fastcall*)(BYTE* eng, void*, float dt);
 TickFn g_origTick = reinterpret_cast<TickFn>(FN_Tick);
 
+DWORD g_tickGen = 0;
+bool g_tickGenSet = false;
+
 void __fastcall Hook_Tick(BYTE* eng, void* edx, float dt) {
     g_origTick(eng, edx, dt);
     __try {
+        DWORD gen = scc::LevelGen();
+        if (!g_tickGenSet || gen != g_tickGen) {
+            if (g_tickGenSet && !g_lc.initThisTick) ForgetLevel();
+            g_tickGen = gen;
+            g_tickGenSet = true;
+        }
+        g_lc.initThisTick = false;
         BYTE* li = reinterpret_cast<BYTE* (__cdecl*)()>(FN_GetLevelInfo)();
         if (li && li == g_lc.li) {
             float t = F32(li, LI_Time);
@@ -738,6 +772,7 @@ void Install() {
         return;
     }
     g_installOk = true;
+    scc::InstallLevelGen();
     LogSettings("");
     InstallHooks();
 }
