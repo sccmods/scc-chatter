@@ -13,7 +13,6 @@ da=VAGTSAMTALER
 ru=РАЗГОВОРЫ ОХРАНЫ
 uk=РОЗМОВИ ОХОРОНЦІВ
 zh=守卫对话
-ar=أحاديث الحراس
 
 en=Guards have more, less repetitive conversations.
 fr=Les gardes ont plus de conversations, et moins répétitives.
@@ -27,7 +26,6 @@ da=Vagter har flere og mindre gentagne samtaler.
 ru=Охранники говорят больше и реже повторяются.
 uk=Охоронці розмовляють більше й менш одноманітно.
 zh=守卫对话更多，重复更少。
-ar=أحاديث أكثر وأقل تكرارا بين الحراس.
 
 en=SHUFFLED
 fr=MÉLANGÉES
@@ -41,7 +39,6 @@ da=BLANDET
 ru=ПЕРЕМЕШАННЫЕ
 uk=ПЕРЕМІШАНІ
 zh=乱序
-ar=عشوائي
 
 en=Each spot's own conversations, in random order.
 fr=Les conversations propres à chaque lieu, dans un ordre aléatoire.
@@ -55,7 +52,6 @@ da=Hvert steds egne samtaler i tilfældig rækkefølge.
 ru=Собственные разговоры каждого места в случайном порядке.
 uk=Власні розмови кожного місця, у випадковому порядку.
 zh=各地点使用自身的对话，顺序随机。
-ar=أحاديث كل موقع الخاصة به، بترتيب عشوائي.
 
 en=VARIED
 fr=VARIÉES
@@ -69,7 +65,6 @@ da=VARIERET
 ru=РАЗНООБРАЗНЫЕ
 uk=РІЗНОМАНІТНІ
 zh=多样
-ar=متنوع
 
 en=Spots also use the map's other conversations.
 fr=Les lieux utilisent aussi les autres conversations de la carte.
@@ -83,7 +78,6 @@ da=Steder bruger også banens andre samtaler.
 ru=Места берут и другие разговоры с карты.
 uk=Місця також беруть інші розмови з мапи.
 zh=各地点也会使用本地图的其他对话。
-ar=تستخدم المواقع أيضا أحاديث الخريطة الأخرى.
 
 en=FRESH
 fr=RENOUVELÉES
@@ -97,7 +91,6 @@ da=FRISK
 ru=СВЕЖИЕ
 uk=СВІЖІ
 zh=新颖
-ar=متجدد
 
 en=Varied, with fewer repeats.
 fr=Variées, avec moins de répétitions.
@@ -111,7 +104,6 @@ da=Varieret, med færre gentagelser.
 ru=Разнообразные, с меньшим числом повторов.
 uk=Різноманітні, з меншою кількістю повторів.
 zh=多样且重复更少。
-ar=متنوع مع تكرار أقل.
 
 en=ENABLED
 fr=ACTIVÉ
@@ -125,7 +117,6 @@ da=AKTIVERET
 ru=ВКЛЮЧЕНО
 uk=УВІМКНЕНО
 zh=启用
-ar=مفعل
 
 en=Turns this mod's effect on.
 fr=Active l'effet de ce mod.
@@ -139,7 +130,6 @@ da=Slår moddens effekt til.
 ru=Включает эффект этого мода.
 uk=Вмикає дію цього моду.
 zh=开启此模组的效果。
-ar=يشغل تأثير هذا التعديل.
 
 en=GAME MODES
 fr=MODES DE JEU
@@ -153,7 +143,6 @@ da=SPILTYPER
 ru=РЕЖИМЫ ИГРЫ
 uk=РЕЖИМИ ГРИ
 zh=游戏模式
-ar=أوضاع اللعب
 
 en=DENIABLE OPS
 fr=OPS CONFIDENTIELLES
@@ -167,7 +156,6 @@ da=DENIABLE OPS
 ru=DENIABLE OPS
 uk=DENIABLE OPS
 zh=秘密行动
-ar=العمليات السرية
 
 en=STORY
 fr=HISTOIRE
@@ -181,7 +169,6 @@ da=HISTORIE
 ru=СЮЖЕТ
 uk=СЮЖЕТ
 zh=剧情
-ar=القصة
 
 en=ALL
 fr=TOUS
@@ -195,7 +182,6 @@ da=ALLE
 ru=ВСЕ
 uk=УСІ
 zh=全部
-ar=الكل
 
 en=Which modes get the new guard conversations.
 fr=Modes qui reçoivent les nouvelles conversations des gardes.
@@ -209,7 +195,6 @@ da=Hvilke spiltyper der får de nye vagtsamtaler.
 ru=В каких режимах звучат новые разговоры охраны.
 uk=У яких режимах звучать нові розмови охоронців.
 zh=哪些模式使用新的守卫对话。
-ar=الأوضاع التي تحصل على أحاديث الحراس الجديدة.
 
 en=SHUFFLE CONVERSATIONS
 fr=MÉLANGER LES CONVERSATIONS
@@ -223,7 +208,6 @@ da=BLAND SAMTALER
 ru=ПЕРЕМЕШАТЬ РАЗГОВОРЫ
 uk=ПЕРЕМІШУВАТИ РОЗМОВИ
 zh=打乱对话顺序
-ar=خلط الأحاديث
 
 en=Guards don't always start with the same conversation.
 fr=Les gardes ne commencent pas toujours par la même conversation.
@@ -237,7 +221,6 @@ da=Vagter starter ikke altid med den samme samtale.
 ru=Охранники не всегда начинают с одного и того же разговора.
 uk=Охоронці не завжди починають з тієї самої розмови.
 zh=守卫不会总是从同一段对话开始。
-ar=لا يبدأ الحراس دائما بالحديث نفسه.
 
 en=ADD MORE CONVERSATIONS
 fr=AJOUTER DES CONVERSATIONS
@@ -251,7 +234,6 @@ da=TILFØJ FLERE SAMTALER
 ru=БОЛЬШЕ РАЗГОВОРОВ
 uk=ДОДАВАТИ РОЗМОВИ
 zh=增加对话
-ar=إضافة أحاديث أخرى
 
 en=Guards can use other conversations recorded for the map.
 fr=Les gardes peuvent utiliser d'autres conversations enregistrées pour la carte.
@@ -265,7 +247,6 @@ da=Vagter kan bruge andre samtaler, der er indspillet til banen.
 ru=Охранники могут вести и другие разговоры, записанные для карты.
 uk=Охоронці можуть брати інші розмови, записані для мапи.
 zh=守卫可使用为本地图录制的其他对话。
-ar=يمكن للحراس استخدام أحاديث أخرى مسجلة للخريطة.
 
 en=MATCH GROUP SIZE
 fr=MÊME NOMBRE DE GARDES
@@ -279,7 +260,6 @@ da=TILPAS GRUPPESTØRRELSE
 ru=ПО ЧИСЛУ ОХРАННИКОВ
 uk=ЗА РОЗМІРОМ ГРУПИ
 zh=匹配人数
-ar=مطابقة عدد المجموعة
 
 en=Only add conversations for as many guards as are there.
 fr=N'ajoute que des conversations pour le nombre de gardes présents.
@@ -293,7 +273,6 @@ da=Tilføj kun samtaler for så mange vagter, som der er.
 ru=Добавлять только разговоры на столько охранников, сколько их на месте.
 uk=Додавати лише розмови на стільки охоронців, скільки їх є.
 zh=只添加与现场守卫人数相符的对话。
-ar=أضف أحاديث تناسب عدد الحراس الموجودين فقط.
 
 en=MATCH VOICES
 fr=VOIX ASSORTIES
@@ -307,7 +286,6 @@ da=TILPAS STEMMER
 ru=ПОДБОР ГОЛОСОВ
 uk=ЗА ГОЛОСАМИ
 zh=匹配语音
-ar=مطابقة الأصوات
 
 en=Only add conversations from the same kind of guards.
 fr=N'ajoute que des conversations du même type de gardes.
@@ -321,7 +299,6 @@ da=Tilføj kun samtaler fra samme slags vagter.
 ru=Добавлять только разговоры охранников того же типа.
 uk=Додавати лише розмови охоронців того самого типу.
 zh=只添加同类守卫的对话。
-ar=أضف أحاديث من النوع نفسه من الحراس فقط.
 
 en=MAX ADDED PER SPOT
 fr=MAX AJOUTÉES PAR LIEU
@@ -335,7 +312,6 @@ da=MAKS. TILFØJET PR. STED
 ru=МАКС. НОВЫХ НА МЕСТО
 uk=МАКС. ДОДАНИХ НА МІСЦЕ
 zh=每处最多新增
-ar=حد الإضافة لكل موقع
 
 en=NO LIMIT
 fr=SANS LIMITE
@@ -349,7 +325,6 @@ da=INGEN GRÆNSE
 ru=БЕЗ ОГРАНИЧЕНИЙ
 uk=БЕЗ ОБМЕЖЕНЬ
 zh=无限制
-ar=بلا حد
 
 en=Cap on extra conversations per spot.
 fr=Plafond de conversations supplémentaires par lieu.
@@ -363,7 +338,6 @@ da=Loft over ekstra samtaler pr. sted.
 ru=Предел дополнительных разговоров на одно место.
 uk=Ліміт додаткових розмов на одне місце.
 zh=每个地点额外对话的上限。
-ar=الحد الأقصى للأحاديث الإضافية لكل موقع.
 
 en=FILL SILENT SPOTS
 fr=REMPLIR LES LIEUX MUETS
@@ -377,7 +351,6 @@ da=FYLD TAVSE STEDER
 ru=ОЖИВИТЬ ТИХИЕ МЕСТА
 uk=ЗАПОВНЮВАТИ ТИХІ МІСЦЯ
 zh=填充无对话地点
-ar=ملء المواقع الصامتة
 
 en=Give conversations to spots that had none.
 fr=Donne des conversations aux lieux qui n'en avaient pas.
@@ -391,7 +364,6 @@ da=Giv samtaler til steder, der ingen havde.
 ru=Дать разговоры местам, где их не было.
 uk=Давати розмови місцям, де їх не було.
 zh=为原本没有对话的地点添加对话。
-ar=أعط أحاديث للمواقع التي لم يكن فيها أي حديث.
 
 en=GUARDS FOR FILLED SPOTS
 fr=GARDES DES LIEUX REMPLIS
@@ -405,7 +377,6 @@ da=VAGTER PÅ FYLDTE STEDER
 ru=ОХРАННИКОВ В НОВЫХ МЕСТАХ
 uk=ОХОРОНЦІВ У НОВИХ МІСЦЯХ
 zh=填充地点守卫数
-ar=حراس المواقع المملوءة
 
 en=How many guards those filled spots use.
 fr=Nombre de gardes utilisés par ces lieux remplis.
@@ -419,7 +390,6 @@ da=Hvor mange vagter de fyldte steder bruger.
 ru=Сколько охранников разговаривает в этих местах.
 uk=Скільки охоронців задіяно в цих місцях.
 zh=这些填充地点使用的守卫人数。
-ar=عدد الحراس في تلك المواقع المملوءة.
 
 en=DON'T REPEAT WITHIN
 fr=PAS DE REDITE AVANT
@@ -433,7 +403,6 @@ da=GENTAG IKKE INDEN FOR
 ru=НЕ ПОВТОРЯТЬ В ТЕЧЕНИЕ
 uk=НЕ ПОВТОРЮВАТИ ПРОТЯГОМ
 zh=避免重复时长
-ar=لا تكرار خلال
 
 en=OFF
 fr=DÉSACTIVÉ
@@ -447,7 +416,6 @@ da=FRA
 ru=ВЫКЛ
 uk=ВИМКНЕНО
 zh=关闭
-ar=إيقاف
 
 en=Avoid replaying a conversation you heard this recently.
 fr=Évite de rejouer une conversation entendue il y a si peu de temps.
@@ -461,4 +429,3 @@ da=Undgå at genafspille en samtale, du har hørt for så nylig.
 ru=Не повторять разговор, если вы слышали его за это время.
 uk=Не повторювати розмову, яку ви чули так нещодавно.
 zh=在此时间内不重播听过的对话。
-ar=تجنب إعادة حديث سمعته خلال هذه المدة.
