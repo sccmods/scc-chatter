@@ -2,12 +2,12 @@
 # One group per English text (en=...), then each language. check-ini lists what is missing.
 
 en=GUARD CONVERSATIONS
-fr=DIALOGUES DES GARDES
+fr=DIALOGUES DE GARDES
 it=DIALOGHI TRA GUARDIE
 de=WACHENGESPRÄCHE
 es=CHARLAS DE GUARDIAS
 nb=VAKTSAMTALER
-nl=BEWAKERSGESPREKKEN
+nl=BEWAKERSPRAAT
 sv=VAKTSAMTAL
 da=VAGTSAMTALER
 ru=РАЗГОВОРЫ ОХРАНЫ
