@@ -1,4 +1,5 @@
-// ConvictionChatter - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionChatter - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe retail 1.04
+// and the Ubisoft Connect 2015 build; other builds: nothing is patched).
 //
 // Stops guards in Deniable Ops from opening with the same conversation every time ("Popov was a rat, and
 // rats have no friends...") and gives their conversation points the level's other ambient conversations.
@@ -30,6 +31,7 @@
 // a replay of the same one), seen from the engine tick (UGameEngine vtable +0x5C, chained), so a map
 // replayed at the same addresses doesn't keep the last play's voice families or filled points.
 // Every address is checked against its expected bytes first; a mismatch disables only what needs it.
+// Addresses in comments are retail 1.04 ones.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -54,23 +56,24 @@ using scc::PatchSlot;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR): scc::VA(retail 1.04, Ubisoft Connect).
+// 0 on any other build (Install() then patches nothing).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD FN_PointInit = 0x006B2A48;   // void __thiscall(point): timers, slot setup, shuffle if ecoRandom
-constexpr DWORD FN_Pick = 0x006B2C28;        // int __thiscall(point): picks + starts the next conversation
-constexpr DWORD SITE_PickCall = 0x006B2E3E;  // call FN_Pick (only caller)
-constexpr DWORD FN_AddConv = 0x006B1FB9;     // int __thiscall(point, FName*): AddUnique to m_SpecificConversations
-constexpr DWORD FN_NameStr = 0x0045BBCC;     // const char* __thiscall(nameTable, int index)
-constexpr DWORD VA_NameTable = 0x014180B0;   // ecx for FN_NameStr
-constexpr DWORD FN_MovingInit = 0x006B437F;  // AEMovingPoint vtable +0x4DC, calls FN_PointInit
-constexpr DWORD FN_GetLevelInfo = 0x00592735;  // ALevelInfo* __cdecl()
-constexpr DWORD VT_GameEngine = 0x010B7FEC;
+const DWORD FN_PointInit = scc::VA(0x006B2A48, 0x006B2CEC);   // void __thiscall(point): timers, slot setup, shuffle if ecoRandom
+const DWORD FN_Pick = scc::VA(0x006B2C28, 0x006B2ECC);        // int __thiscall(point): picks + starts the next conversation
+const DWORD SITE_PickCall = scc::VA(0x006B2E3E, 0x006B30E2);  // call FN_Pick (only caller)
+const DWORD FN_AddConv = scc::VA(0x006B1FB9, 0x006B225D);     // int __thiscall(point, FName*): AddUnique to m_SpecificConversations
+const DWORD FN_NameStr = scc::VA(0x0045BBCC, 0x0045C373);     // const char* __thiscall(nameTable, int index)
+const DWORD VA_NameTable = scc::VA(0x014180B0, 0x01419170);   // ecx for FN_NameStr
+const DWORD FN_MovingInit = scc::VA(0x006B437F, 0x006B481F);  // AEMovingPoint vtable +0x4DC, calls FN_PointInit
+const DWORD FN_GetLevelInfo = scc::VA(0x00592735, 0x00592CA9);  // ALevelInfo* __cdecl()
+const DWORD VT_GameEngine = scc::VA(0x010B7FEC, 0x010B8044);
 constexpr DWORD SLOT_Tick = 0x5C;             // void __thiscall(engine, float dt), ret 4
-constexpr DWORD FN_Tick = 0x0079F0D9;
+const DWORD FN_Tick = scc::VA(0x0079F0D9, 0x0079F601);
 
-constexpr DWORD VT_ConvPoint = 0x0104F10C;
-constexpr DWORD VT_PatrolConvPoint = 0x0104F5FC;
-constexpr DWORD VT_MovingPoint = 0x0104FAF4;
+const DWORD VT_ConvPoint = scc::VA(0x0104F10C, 0x0104F174);
+const DWORD VT_PatrolConvPoint = scc::VA(0x0104F5FC, 0x0104F664);
+const DWORD VT_MovingPoint = scc::VA(0x0104FAF4, 0x0104FB5C);
 
 // Field offsets
 constexpr DWORD OBJ_Name = 0x20;          // FName {index:19 | number:13}
@@ -99,36 +102,56 @@ struct Sig {
     DWORD va;
     const char* hex;
     const char* what;
+    const char* ubiHex;  // the Ubisoft Connect bytes where they differ (an embedded address); null = same as hex
 };
+
+const char* SigHex(const Sig& s) {
+    return (s.ubiHex && scc::GameBuild() == scc::BUILD_UBI2015) ? s.ubiHex : s.hex;
+}
 
 const Sig kCoreSigs[] = {
     {FN_NameStr, "55 8B EC 56 8B F1 EB 08 6A 00 FF 15 2C 93 F2 00", "FName -> string"},
-    {0x006B2914, "8B 0D B0 80 41 01", "name table pointer"},
-    {0x0045BBE7, "A1 7C 80 41 01", "GNames"},
+    {scc::VA(0x006B2914, 0x006B2BB8), "8B 0D B0 80 41 01", "name table pointer", "8B 0D 70 91 41 01"},
+    {scc::VA(0x0045BBE7, 0x0045C38E), "A1 7C 80 41 01", "GNames", "A1 3C 91 41 01"},
 };
 const Sig kInitSigs[] = {
     {FN_PointInit, "55 8B EC 51 56 8B F1 F3 0F 10 86 EC 04 00 00", "conversation point init"},
-    {0x006B2ADF, "80 BE F0 04 00 00 01 5F 75 07 8B CE E8", "init shuffles if point+0x4F0 == 1"},
+    {scc::VA(0x006B2ADF, 0x006B2D83), "80 BE F0 04 00 00 01 5F 75 07 8B CE E8", "init shuffles if point+0x4F0 == 1"},
     {FN_AddConv, "8B 91 D8 04 00 00 53 8B 5C 24 08 56 57 33 FF 85", "AddConversationUnique"},
-    {0x006B438A, "E8 B9 E6 FF FF", "AEMovingPoint init calls point init"},
+    {scc::VA(0x006B438A, 0x006B482A), "E8 B9 E6 FF FF", "AEMovingPoint init calls point init", "E8 BD E4 FF FF"},
 };
 const Sig kTickSigs[] = {
     {FN_Tick, "55 8D 6C 24 8C 81 EC 0C 01 00 00 53 56 57 33 FF", "UGameEngine::Tick"},
-    {FN_GetLevelInfo, "E8 29 05 20 00 85 C0 74 0C 8B 10 8B C8 FF 92 04 01 00 00", "GetLevelInfo"},
+    {FN_GetLevelInfo, "E8 29 05 20 00 85 C0 74 0C 8B 10 8B C8 FF 92 04 01 00 00", "GetLevelInfo",
+     "E8 1E 02 20 00 85 C0 74 0C 8B 10 8B C8 FF 92 04 01 00 00"},
 };
 const Sig kPickSigs[] = {
     {FN_Pick, "55 8B EC 83 EC 28 56 8B F1 8B 86 D8 04 00 00", "conversation picker"},
     {SITE_PickCall, "E8 E5 FD FF FF 85 C0", "picker call"},
-    {0x006B2C52, "8B 8E 24 05 00 00", "point+0x524 male slots"},
-    {0x006B2C5B, "8B 8E 38 05 00 00", "point+0x538 female slots"},
-    {0x006B2C62, "8B 9E 30 01 00 00", "point+0x130 level"},
-    {0x006B2C7E, "8B 8B 14 13 00 00", "level+0x1314 conversation count"},
-    {0x006B2C8D, "8B 86 D4 04 00 00", "point+0x4D4 list"},
-    {0x006B2C96, "8B BB 10 13 00 00", "level+0x1310 conversations"},
-    {0x006B2CEB, "8D 86 4C 05 00 00", "point+0x54C round-robin index"},
-    {0x006B2D0C, "80 BE F0 04 00 00 01", "picker shuffles on wrap"},
-    {0x006B2D78, "D9 80 88 06 00 00 D9 59 18", "conversation+0x18 = level time"},
+    {scc::VA(0x006B2C52, 0x006B2EF6), "8B 8E 24 05 00 00", "point+0x524 male slots"},
+    {scc::VA(0x006B2C5B, 0x006B2EFF), "8B 8E 38 05 00 00", "point+0x538 female slots"},
+    {scc::VA(0x006B2C62, 0x006B2F06), "8B 9E 30 01 00 00", "point+0x130 level"},
+    {scc::VA(0x006B2C7E, 0x006B2F22), "8B 8B 14 13 00 00", "level+0x1314 conversation count"},
+    {scc::VA(0x006B2C8D, 0x006B2F31), "8B 86 D4 04 00 00", "point+0x4D4 list"},
+    {scc::VA(0x006B2C96, 0x006B2F3A), "8B BB 10 13 00 00", "level+0x1310 conversations"},
+    {scc::VA(0x006B2CEB, 0x006B2F8F), "8D 86 4C 05 00 00", "point+0x54C round-robin index"},
+    {scc::VA(0x006B2D0C, 0x006B2FB0), "80 BE F0 04 00 00 01", "picker shuffles on wrap"},
+    {scc::VA(0x006B2D78, 0x006B301C), "D9 80 88 06 00 00 D9 59 18", "conversation+0x18 = level time"},
 };
+
+// scc::InstallLevelGen() only knows the retail site. The same shared hook on the Ubisoft Connect exe:
+// LoadMap's call 0x7A1D92 -> 0x7955A6 (retail 0x7A186A -> 0x795364). Belongs in scc.h.
+bool InstallLevelGen() {
+    if (scc::GameBuild() != scc::BUILD_UBI2015) return scc::InstallLevelGen();
+    scc::LevelShared* s = scc::LevelBlock();
+    if (!s) return false;
+    if (s->hooked) return true;
+    scc::PatchLock lock;
+    if (s->hooked) return true;
+    int r = scc::ChainCall5(0x007A1D92, 0x007955A6, reinterpret_cast<void*>(&scc::LevelLoadStub), &scc::g_levelNext);
+    if (r > 0) s->hooked = 1;
+    return r > 0;
+}
 
 const char* ModeName(int m) {
     switch (m) {
@@ -235,7 +258,7 @@ void LoadConfig() {
 bool CheckAll(const Sig* s, size_t n, const char* feature) {
     bool ok = true;
     for (size_t i = 0; i < n; ++i) {
-        if (!CheckBytes(s[i].va, s[i].hex)) {
+        if (!CheckBytes(s[i].va, SigHex(s[i]))) {
             Log("Signature mismatch at %08lX (%s): %s disabled", s[i].va, s[i].what, feature);
             ok = false;
         }
@@ -765,6 +788,10 @@ void Install() {
         Log("Unexpected image base; disabled");
         return;
     }
+    if (scc::GameBuild() == scc::BUILD_UNKNOWN) {
+        Log("Conviction_game.exe is not a known build (retail 1.04 or Ubisoft Connect 2015); disabled");
+        return;
+    }
     if (!CheckAll(kCoreSigs, _countof(kCoreSigs), "everything")) return;
     if (!(VtHolds(VT_ConvPoint, 0x4DC, FN_PointInit) && VtHolds(VT_PatrolConvPoint, 0x4DC, FN_PointInit) &&
           VtHolds(VT_MovingPoint, 0x4DC, FN_MovingInit) && VtHolds(VT_ConvPoint, 0x4D4, FN_AddConv))) {
@@ -772,7 +799,7 @@ void Install() {
         return;
     }
     g_installOk = true;
-    scc::InstallLevelGen();
+    InstallLevelGen();
     LogSettings("");
     InstallHooks();
 }
@@ -791,7 +818,7 @@ BOOL APIENTRY DllMain(HMODULE mod, DWORD reason, LPVOID) {
         if (g_cfg.log || g_cfg.logLists) {
             g_log = OpenLog(g_dir, "ConvictionChatter");
         }
-        Log("ConvictionChatter loaded (enabled=%d)", g_cfg.enabled);
+        Log("ConvictionChatter loaded (enabled=%d, game build: %s)", g_cfg.enabled, scc::BuildName(scc::GameBuild()));
         Install();  // installs hooks only when enabled
     }
     return TRUE;
