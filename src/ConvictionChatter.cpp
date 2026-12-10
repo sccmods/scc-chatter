@@ -106,7 +106,7 @@ struct Sig {
 };
 
 const char* SigHex(const Sig& s) {
-    return (s.ubiHex && scc::GameBuild() == scc::BUILD_UBI2015) ? s.ubiHex : s.hex;
+    return (s.ubiHex && scc::UbiLayout()) ? s.ubiHex : s.hex;
 }
 
 const Sig kCoreSigs[] = {
@@ -142,7 +142,7 @@ const Sig kPickSigs[] = {
 // scc::InstallLevelGen() only knows the retail site. The same shared hook on the Ubisoft Connect exe:
 // LoadMap's call 0x7A1D92 -> 0x7955A6 (retail 0x7A186A -> 0x795364). Belongs in scc.h.
 bool InstallLevelGen() {
-    if (scc::GameBuild() != scc::BUILD_UBI2015) return scc::InstallLevelGen();
+    if (!scc::UbiLayout()) return scc::InstallLevelGen();
     scc::LevelShared* s = scc::LevelBlock();
     if (!s) return false;
     if (s->hooked) return true;
